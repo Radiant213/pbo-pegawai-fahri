@@ -1,31 +1,30 @@
-/* PASTIKAN NAMA PACKAGE INI SAMA KAYAK FILE LAINNYA 
-   (Cek baris paling atas di FormPegawai.java lu)
-*/
-package com.mycompany.projekpbo; 
+package com.mycompany.projekpbo;
 
 public class ItemCombo {
-    private String key;   // Ini buat nyimpen ID (misal: "1")
-    private String value; // Ini buat nyimpen Nama (misal: "Keuangan")
+    
+    // Properti buat simpan data dari database
+    private String idItem;
+    private String namaItem;
 
-    // Constructor
-    public ItemCombo(String key, String value) {
-        this.key = key;
-        this.value = value;
+    // Konstruktor utama
+    public ItemCombo(String idItem, String namaItem) {
+        this.idItem = idItem;
+        this.namaItem = namaItem;
     }
 
-    // Buat ambil ID
-    public String getKey() {
-        return key;
+    // Getter untuk ID
+    public String getIdItem() {
+        return idItem;
     }
 
-    // Buat ambil Nama
-    public String getValue() {
-        return value;
+    // Getter untuk Nama
+    public String getNamaItem() {
+        return namaItem;
     }
 
-    // Ini fungsi AJAIB biar pas ComboBox dibuka, yang muncul NAMANYA doang
+    // Override fungsi toString buat nampilin nama aja di JComboBox
     @Override
     public String toString() {
-        return value;
+        return this.namaItem;
     }
-}
+}

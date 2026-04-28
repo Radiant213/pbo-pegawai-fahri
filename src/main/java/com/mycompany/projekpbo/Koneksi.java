@@ -1,25 +1,30 @@
- 
 package com.mycompany.projekpbo;
 
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
 
- 
 public class Koneksi {
-    public static String URL = "jdbc:mysql://localhost:3306/db_pegawai";
-    public static String USER = "root";
-    public static String PW = "Radiant020409";
+    // Pengaturan database
+    private static final String DATABASE_URL = "jdbc:mysql://localhost:3306/db_pegawai";
+    private static final String DATABASE_USER = "root";
+    private static final String DATABASE_PASS = "";
     
+    // Method buat dapetin koneksi
     public static Connection getConnection() throws SQLException {
-        return DriverManager.getConnection(URL, USER, PW);
+        Connection conn = DriverManager.getConnection(DATABASE_URL, DATABASE_USER, DATABASE_PASS);
+        return conn;
     }
     
-    public static void main(String [] args) {
-        try (Connection koneksi = getConnection()) {
-            if (koneksi != null) {
-                System.out.println("Koneksi Berhasil");
+    // Cek koneksi di sini
+    public static void main(String[] args) {
+        try {
+            Connection tesKoneksi = getConnection();
+            if (tesKoneksi != null) {
+                System.out.println("Sip! Koneksi database sukses bro!");
             }
-        } catch (SQLException e) {
-            System.out.println("Koneksi Gagal Karena " + e.getMessage());
+        } catch (SQLException ex) {
+            System.err.println("Waduh, koneksi gagal nih: " + ex.getMessage());
         }
     }
 }

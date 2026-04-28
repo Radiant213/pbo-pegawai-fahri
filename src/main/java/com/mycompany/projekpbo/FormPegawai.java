@@ -24,36 +24,36 @@ public class FormPegawai extends javax.swing.JFrame {
 
     private void isiComboDivisi() {
         try {
-            String sql = "SELECT * FROM divisi";
-            java.sql.Connection conn = Koneksi.getConnection();
-            java.sql.Statement stm = conn.createStatement();
-            java.sql.ResultSet rs = stm.executeQuery(sql);
+            String kueriDivisi = "SELECT * FROM divisi";
+            java.sql.Connection kon = Koneksi.getConnection();
+            java.sql.Statement stat = kon.createStatement();
+            java.sql.ResultSet res = stat.executeQuery(kueriDivisi);
             
-            while(rs.next()){
-                String id = rs.getString("id_divisi");
-                String nama = rs.getString("nama_divisi");
+            while(res.next()){
+                String divId = res.getString("id_divisi");
+                String divNama = res.getString("nama_divisi");
                 
-                cbDivisi.addItem(new ItemCombo(id, nama));
+                cbDivisi.addItem(new ItemCombo(divId, divNama));
             }
-        } catch (Exception e) {
-            System.out.println("Gagal Load Divisi: " + e.getMessage());
+        } catch (Exception ex) {
+            System.err.println("Duh, gagal load divisi nih: " + ex.getMessage());
         }
     }
     
     private void isiComboJabatan() {
         try {
-            String sql = "SELECT * FROM jabatan";
-            java.sql.Connection conn = Koneksi.getConnection();
-            java.sql.Statement stm = conn.createStatement();
-            java.sql.ResultSet rs = stm.executeQuery(sql);
+            String kueriJabatan = "SELECT * FROM jabatan";
+            java.sql.Connection kon = Koneksi.getConnection();
+            java.sql.Statement stat = kon.createStatement();
+            java.sql.ResultSet res = stat.executeQuery(kueriJabatan);
             
-            while(rs.next()){
-                String id = rs.getString("id_jabatan");
-                String nama = rs.getString("jabatan");
-                cbJabatan.addItem(new ItemCombo(id, nama));
+            while(res.next()){
+                String jabId = res.getString("id_jabatan");
+                String jabNama = res.getString("jabatan");
+                cbJabatan.addItem(new ItemCombo(jabId, jabNama));
             }
-        } catch (Exception e) {
-            System.out.println("Gagal Load Jabatan: " + e.getMessage());
+        } catch (Exception ex) {
+            System.err.println("Duh, gagal load jabatan nih: " + ex.getMessage());
         }
     }
     
@@ -63,49 +63,49 @@ public class FormPegawai extends javax.swing.JFrame {
         txtAlamat.setText("");
         txtUsia.setText("");
         
-        // Balikin ComboBox ke pilihan pertama
+        // Reset pilihan combobox ke urutan pertama
         if (cbDivisi.getItemCount() > 0) cbDivisi.setSelectedIndex(0);
         if (cbJabatan.getItemCount() > 0) cbJabatan.setSelectedIndex(0);
         
-        // NIP Pegawai itu manual input (bukan Auto Increment), jadi harus di-enable pas tambah baru
+        // NIP di-enable lagi pas nambah data baru
         txtNIP.setEditable(true);
-        txtNIP.requestFocus();
+        txtNIP.requestFocus(); // Balikin fokus ke NIP
     }
     
     private void tampilData() {
-        DefaultTableModel model = new DefaultTableModel();
-        model.addColumn("NIP");         // Index 0 (id_pegawai)
-        model.addColumn("NAMA");        // Index 1
-        model.addColumn("DIVISI");      // Index 2 (nama_divisi)
-        model.addColumn("JABATAN");     // Index 3 (jabatan)
-        model.addColumn("ALAMAT");      // Index 4
-        model.addColumn("USIA");        // Index 5
+        DefaultTableModel modelTbl = new DefaultTableModel();
+        modelTbl.addColumn("NIP");         
+        modelTbl.addColumn("NAMA");        
+        modelTbl.addColumn("DIVISI");      
+        modelTbl.addColumn("JABATAN");     
+        modelTbl.addColumn("ALAMAT");      
+        modelTbl.addColumn("USIA");        
 
         try {
-            // Kita pake JOIN biar yang muncul NAMA Divisi, bukan ID-nya
-            String sql = "SELECT pegawai.*, divisi.nama_divisi, jabatan.jabatan " +
+            // Join tabel biar nama divisi sama jabatan yang muncul
+            String kueriTampil = "SELECT pegawai.*, divisi.nama_divisi, jabatan.jabatan " +
                          "FROM pegawai " +
                          "INNER JOIN divisi ON pegawai.id_divisi = divisi.id_divisi " +
                          "INNER JOIN jabatan ON pegawai.id_jabatan = jabatan.id_jabatan";
                          
-            java.sql.Connection conn = Koneksi.getConnection();
-            java.sql.Statement stm = conn.createStatement();
-            java.sql.ResultSet rs = stm.executeQuery(sql);
+            java.sql.Connection kon = Koneksi.getConnection();
+            java.sql.Statement stat = kon.createStatement();
+            java.sql.ResultSet res = stat.executeQuery(kueriTampil);
 
-            while (rs.next()) {
-                model.addRow(new Object[]{
-                    rs.getString("id_pegawai"),   // NIP
-                    rs.getString("nama"),         // Nama
-                    rs.getString("nama_divisi"),  // Nama Divisi (Hasil Join)
-                    rs.getString("jabatan"),      // Nama Jabatan (Hasil Join)
-                    rs.getString("alamat"),
-                    rs.getString("usia")
+            while (res.next()) {
+                modelTbl.addRow(new Object[]{
+                    res.getString("id_pegawai"),   
+                    res.getString("nama"),         
+                    res.getString("nama_divisi"),  
+                    res.getString("jabatan"),      
+                    res.getString("alamat"),
+                    res.getString("usia")
                 });
             }
-            tablePegawai.setModel(model);
+            tablePegawai.setModel(modelTbl);
             
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(null, "Gagal Tampil Data: " + e.getMessage());
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(null, "Yah, Gagal Tampil Data bro: " + ex.getMessage());
         }
     }
     
@@ -278,141 +278,141 @@ public class FormPegawai extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
-        // TODO add your handling code here:
+        // Aksi pas tombol simpan diklik
         try {
-            String sql = "INSERT INTO pegawai (id_pegawai, id_divisi, id_jabatan, nama, alamat, usia) VALUES (?,?,?,?,?,?)";
+            String qInsert = "INSERT INTO pegawai (id_pegawai, id_divisi, id_jabatan, nama, alamat, usia) VALUES (?,?,?,?,?,?)";
             
-            java.sql.Connection conn = Koneksi.getConnection();
-            java.sql.PreparedStatement pst = conn.prepareStatement(sql);
+            java.sql.Connection kon = Koneksi.getConnection();
+            java.sql.PreparedStatement pStat = kon.prepareStatement(qInsert);
             
             // 1. Ambil NIP
-            pst.setString(1, txtNIP.getText());
+            pStat.setString(1, txtNIP.getText());
             
-            // 2. Ambil ID Divisi Tersembunyi dari ComboBox
-            ItemCombo divisi = (ItemCombo) cbDivisi.getSelectedItem();
-            pst.setString(2, divisi.getKey()); // Masukin ID (misal "1") bukan Nama
+            // 2. Ambil ID Divisi Tersembunyi dari ComboBox pake methode baru getIdItem()
+            ItemCombo cbDiv = (ItemCombo) cbDivisi.getSelectedItem();
+            pStat.setString(2, cbDiv.getIdItem());
             
-            // 3. Ambil ID Jabatan Tersembunyi
-            ItemCombo jabatan = (ItemCombo) cbJabatan.getSelectedItem();
-            pst.setString(3, jabatan.getKey());
+            // 3. Ambil ID Jabatan Tersembunyi pake methode baru getIdItem()
+            ItemCombo cbJab = (ItemCombo) cbJabatan.getSelectedItem();
+            pStat.setString(3, cbJab.getIdItem());
             
             // 4. Sisa data text biasa
-            pst.setString(4, txtNama.getText());
-            pst.setString(5, txtAlamat.getText());
-            pst.setString(6, txtUsia.getText());
+            pStat.setString(4, txtNama.getText());
+            pStat.setString(5, txtAlamat.getText());
+            pStat.setString(6, txtUsia.getText());
             
-            pst.execute();
+            pStat.execute();
             
-            JOptionPane.showMessageDialog(null, "Data Pegawai Berhasil Disimpan!");
+            JOptionPane.showMessageDialog(null, "Oke mantap! Data Pegawai udah kesimpen.");
             tampilData();
             kosong();
             
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Gagal Simpan: " + e.getMessage());
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Yahh Gagal Simpan nih: " + ex.getMessage());
         }
     }//GEN-LAST:event_btnSimpanActionPerformed
 
     private void btnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusActionPerformed
-        // TODO add your handling code here:
-        if (txtNIP.getText().equals("")) {
-             JOptionPane.showMessageDialog(this, "Pilih data dulu bang!");
+        // Cek dulu udah pilih data belom
+        if (txtNIP.getText().isEmpty()) {
+             JOptionPane.showMessageDialog(this, "Bro, pilih data dulu di tabel!");
              return;
         }
         
-        int tanya = JOptionPane.showConfirmDialog(null, "Yakin hapus pegawai ini?", "Konfirmasi", JOptionPane.YES_NO_OPTION);
-        if (tanya == JOptionPane.YES_OPTION) {
+        // Kasih popup konfirmasi
+        int nanya = JOptionPane.showConfirmDialog(null, "Lu beneran mau hapus pegawai ini?", "Pastiin dulu", JOptionPane.YES_NO_OPTION);
+        if (nanya == JOptionPane.YES_OPTION) {
             try {
-                String sql = "DELETE FROM pegawai WHERE id_pegawai=?";
-                java.sql.Connection conn = Koneksi.getConnection();
-                java.sql.PreparedStatement pst = conn.prepareStatement(sql);
-                pst.setString(1, txtNIP.getText());
-                pst.execute();
+                String qHapus = "DELETE FROM pegawai WHERE id_pegawai=?";
+                java.sql.Connection kon = Koneksi.getConnection();
+                java.sql.PreparedStatement pStat = kon.prepareStatement(qHapus);
+                pStat.setString(1, txtNIP.getText());
+                pStat.execute();
                 
-                JOptionPane.showMessageDialog(null, "Berhasil Hapus!");
+                JOptionPane.showMessageDialog(null, "Sip, Berhasil Dihapus!");
                 tampilData();
                 kosong();
-            } catch (Exception e) {
-                JOptionPane.showMessageDialog(this, "Gagal Hapus: " + e.getMessage());
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Gagal Hapus bro: " + ex.getMessage());
             }
         }
     }//GEN-LAST:event_btnHapusActionPerformed
 
     private void btnCloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCloseActionPerformed
+        // Balik ke menu utama
         this.dispose();
-        FormMenu FormMenu = new FormMenu();
-        FormMenu.setVisible(true);
+        FormMenu formMnu = new FormMenu();
+        formMnu.setVisible(true);
     }//GEN-LAST:event_btnCloseActionPerformed
 
     private void txtNIPActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNIPActionPerformed
-        // TODO add your handling code here:
+        // Dikosongin
     }//GEN-LAST:event_txtNIPActionPerformed
 
     private void btnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateActionPerformed
-        // TODO add your handling code here:
-        if (txtNIP.getText().equals("")) {
-             JOptionPane.showMessageDialog(this, "Pilih data dulu bang!");
+        // Pastiin ada NIP yang dipilih
+        if (txtNIP.getText().isEmpty()) {
+             JOptionPane.showMessageDialog(this, "Pilih data dulu di tabel bang sebelum update!");
              return;
         }
         
         try {
-            String sql = "UPDATE pegawai SET id_divisi=?, id_jabatan=?, nama=?, alamat=?, usia=? WHERE id_pegawai=?";
-            java.sql.Connection conn = Koneksi.getConnection();
-            java.sql.PreparedStatement pst = conn.prepareStatement(sql);
+            String qUpdate = "UPDATE pegawai SET id_divisi=?, id_jabatan=?, nama=?, alamat=?, usia=? WHERE id_pegawai=?";
+            java.sql.Connection kon = Koneksi.getConnection();
+            java.sql.PreparedStatement pStat = kon.prepareStatement(qUpdate);
             
-            // Ambil ID dari Combo
-            ItemCombo divisi = (ItemCombo) cbDivisi.getSelectedItem();
-            pst.setString(1, divisi.getKey());
+            // Ambil ID dari Combo pake getIdItem()
+            ItemCombo cbDiv = (ItemCombo) cbDivisi.getSelectedItem();
+            pStat.setString(1, cbDiv.getIdItem());
             
-            ItemCombo jabatan = (ItemCombo) cbJabatan.getSelectedItem();
-            pst.setString(2, jabatan.getKey());
+            ItemCombo cbJab = (ItemCombo) cbJabatan.getSelectedItem();
+            pStat.setString(2, cbJab.getIdItem());
             
-            pst.setString(3, txtNama.getText());
-            pst.setString(4, txtAlamat.getText());
-            pst.setString(5, txtUsia.getText());
-            pst.setString(6, txtNIP.getText()); // Where Clause
+            pStat.setString(3, txtNama.getText());
+            pStat.setString(4, txtAlamat.getText());
+            pStat.setString(5, txtUsia.getText());
+            pStat.setString(6, txtNIP.getText()); // Ini buat WHERE nya
             
-            pst.execute();
-            JOptionPane.showMessageDialog(null, "Data Berhasil Diupdate!");
+            pStat.execute();
+            JOptionPane.showMessageDialog(null, "Mantap! Data Berhasil Diupdate.");
             tampilData();
             kosong();
             
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Gagal Update: " + e.getMessage());
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Waduh Gagal Update nih: " + ex.getMessage());
         }
     }//GEN-LAST:event_btnUpdateActionPerformed
 
     private void tablePegawaiMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tablePegawaiMouseClicked
-        // TODO add your handling code here:
-        int baris = tablePegawai.getSelectedRow();
+        // Aksi pas klik tabel pegawai
+        int barisAktif = tablePegawai.getSelectedRow();
         
-        if (baris != -1) {
-            txtNIP.setText(tablePegawai.getValueAt(baris, 0).toString());
-            txtNama.setText(tablePegawai.getValueAt(baris, 1).toString());
+        if (barisAktif != -1) {
+            txtNIP.setText(tablePegawai.getValueAt(barisAktif, 0).toString());
+            txtNama.setText(tablePegawai.getValueAt(barisAktif, 1).toString());
             
-            String namaDivisiTabel = tablePegawai.getValueAt(baris, 2).toString();
-            String namaJabatanTabel = tablePegawai.getValueAt(baris, 3).toString();
+            String divTabel = tablePegawai.getValueAt(barisAktif, 2).toString();
+            String jabTabel = tablePegawai.getValueAt(barisAktif, 3).toString();
             
-            txtAlamat.setText(tablePegawai.getValueAt(baris, 4).toString());
-            txtUsia.setText(tablePegawai.getValueAt(baris, 5).toString());
+            txtAlamat.setText(tablePegawai.getValueAt(barisAktif, 4).toString());
+            txtUsia.setText(tablePegawai.getValueAt(barisAktif, 5).toString());
             
-            txtNIP.setEditable(false); // NIP gak boleh diedit pas update
+            txtNIP.setEditable(false); // NIP dilock pas update
             
-            // --- LOGIC MENCARI POSISI COMBOBOX ---
-            // Kita loop item combobox satu-satu buat nyamain teksnya
+            // Logika nyari teks combobox biar sinkron sama tabel
             
-            // Set Divisi
+            // Sinkronin Combo Divisi
             for (int i = 0; i < cbDivisi.getItemCount(); i++) {
-                // Ambil item ke-i, ubah jadi string (panggil toString() otomatis)
-                if (cbDivisi.getItemAt(i).toString().equals(namaDivisiTabel)) {
+                if (cbDivisi.getItemAt(i).toString().equals(divTabel)) {
                     cbDivisi.setSelectedIndex(i);
                     break;
                 }
             }
             
-            // Set Jabatan
-            for (int i = 0; i < cbJabatan.getItemCount(); i++) {
-                if (cbJabatan.getItemAt(i).toString().equals(namaJabatanTabel)) {
-                    cbJabatan.setSelectedIndex(i);
+            // Sinkronin Combo Jabatan
+            for (int j = 0; j < cbJabatan.getItemCount(); j++) {
+                if (cbJabatan.getItemAt(j).toString().equals(jabTabel)) {
+                    cbJabatan.setSelectedIndex(j);
                     break;
                 }
             }

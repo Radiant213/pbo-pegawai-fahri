@@ -131,32 +131,37 @@ public class FormLogin extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnCloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCloseActionPerformed
-        // TODO add your handling code here:
-        this.dispose();
+        // Tutup aplikasi kalau tombol close ditekan
+        System.exit(0);
     }//GEN-LAST:event_btnCloseActionPerformed
 
     private void btnLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLoginActionPerformed
-        // TODO add your handling code here:
+        // Proses validasi login ke database
         try {
-            String sql = "SELECT * FROM admin WHERE username = ? AND password = ?";
-            java.sql.Connection conn = Koneksi.getConnection();
-            java.sql.PreparedStatement pst = conn.prepareStatement(sql);
-            pst.setString(1, txtUsername.getText());
-            pst.setString(2, txtPassword.getText());
+            String kueriLogin = "SELECT * FROM admin WHERE username = ? AND password = ?";
+            java.sql.Connection koneksiDb = Koneksi.getConnection();
+            java.sql.PreparedStatement stLogin = koneksiDb.prepareStatement(kueriLogin);
             
-            java.sql.ResultSet rs = pst.executeQuery();
+            // Ambil inputan dari textfield
+            stLogin.setString(1, txtUsername.getText());
+            stLogin.setString(2, txtPassword.getText());
             
-            if (rs.next()) {
-                javax.swing.JOptionPane.showMessageDialog(null, "Login Berhasil");
-                this.dispose();
+            java.sql.ResultSet hasilCek = stLogin.executeQuery();
+            
+            // Kalau data ketemu di database
+            if (hasilCek.next()) {
+                javax.swing.JOptionPane.showMessageDialog(null, "Mantap! Login sukses bro.");
+                this.dispose(); // Tutup form login
                 
-                new FormMenu().setVisible(true);
+                // Buka form menu utama
+                FormMenu menuUtama = new FormMenu();
+                menuUtama.setVisible(true);
+            } else {
+                // Kalau gak ketemu
+                javax.swing.JOptionPane.showMessageDialog(null, "Waduh, Username atau Password lu salah nih!");
             }
-            else {
-                javax.swing.JOptionPane.showMessageDialog(null, "Login Gagal Password / Username Salah");
-            }
-        } catch (SQLException e) {
-            javax.swing.JOptionPane.showMessageDialog(null, "Error : " + e.getMessage());
+        } catch (SQLException ex) {
+            javax.swing.JOptionPane.showMessageDialog(null, "Ada yang error bro: " + ex.getMessage());
         }
     }//GEN-LAST:event_btnLoginActionPerformed
 

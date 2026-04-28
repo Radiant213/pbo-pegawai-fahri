@@ -21,32 +21,35 @@ public class FormDivisi extends javax.swing.JFrame {
         txtNamaDivisi.setText("");
         txtHonorDivisi.setText("");
         
+        // Kunci input ID biar gak bisa diisi manual
         txtIdDivisi.setEditable(false);
-        txtNamaDivisi.requestFocus();
+        txtNamaDivisi.requestFocus(); // Fokusin kursor ke field nama
     }
     
     private void tampilData() {
-        DefaultTableModel model = new DefaultTableModel();         
-        model.addColumn("ID DIVISI");    
-        model.addColumn("NAMA DIVISI"); 
-        model.addColumn("HONOR DIVISI"); 
+        DefaultTableModel modelTabel = new DefaultTableModel();         
+        modelTabel.addColumn("ID DIVISI");    
+        modelTabel.addColumn("NAMA DIVISI"); 
+        modelTabel.addColumn("HONOR DIVISI"); 
         
         try {
-            String sql = "SELECT * FROM divisi";
-            java.sql.Connection conn = Koneksi.getConnection();
-            java.sql.Statement stm = conn.createStatement();
-            java.sql.ResultSet rs = stm.executeQuery(sql);
+            String kueriTampil = "SELECT * FROM divisi";
+            java.sql.Connection koneksiDb = Koneksi.getConnection();
+            java.sql.Statement stTampil = koneksiDb.createStatement();
+            java.sql.ResultSet hasil = stTampil.executeQuery(kueriTampil);
             
-            while (rs.next()) {
-                model.addRow(new Object[]{  
-                    rs.getString("id_divisi"),   
-                    rs.getString("nama_divisi"), 
-                    rs.getString("honor_divisi") 
+            // Looping data dari database
+            while (hasil.next()) {
+                modelTabel.addRow(new Object[]{  
+                    hasil.getString("id_divisi"),   
+                    hasil.getString("nama_divisi"), 
+                    hasil.getString("honor_divisi") 
                 });
             }
-            tableDivisi.setModel(model);
+            // Tempel modelnya ke komponen tabel
+            tableDivisi.setModel(modelTabel);
         } catch (SQLException e) {
-            JOptionPane.showMessageDialog(null, "Gagal tampil data" + e);
+            JOptionPane.showMessageDialog(null, "Waduh, gagal nampilin data bro: " + e);
         }
     }
 
@@ -196,98 +199,105 @@ public class FormDivisi extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void txtIdDivisiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtIdDivisiActionPerformed
-        // TODO add your handling code here:
+        // Dikosongin aja
     }//GEN-LAST:event_txtIdDivisiActionPerformed
 
     private void btnTambahActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahActionPerformed
+        // Aksi tombol tambah data
         try {
-            String sql = "INSERT INTO divisi (nama_divisi, honor_divisi) VALUES (?, ?)";
+            String kueriInsert = "INSERT INTO divisi (nama_divisi, honor_divisi) VALUES (?, ?)";
             
-            java.sql.Connection conn = Koneksi.getConnection();
-            java.sql.PreparedStatement pst = conn.prepareStatement(sql);
+            java.sql.Connection koneksiDb = Koneksi.getConnection();
+            java.sql.PreparedStatement stInsert = koneksiDb.prepareStatement(kueriInsert);
             
-            pst.setString(1, txtNamaDivisi.getText());
-            pst.setString(2, txtHonorDivisi.getText());
+            stInsert.setString(1, txtNamaDivisi.getText());
+            stInsert.setString(2, txtHonorDivisi.getText());
             
-            pst.execute();
+            stInsert.execute();
             
-            JOptionPane.showMessageDialog(null, "Data Berhasil Disimpan!");
-            tampilData(); 
-            kosong();     
+            JOptionPane.showMessageDialog(null, "Mantap! Data divisi sukses kesimpen.");
+            tampilData(); // Refresh tabel
+            kosong();     // Bersihin inputan
             
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Gagal Simpan: " + e.getMessage());
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Yahh gagal nyimpen: " + ex.getMessage());
         }
     }//GEN-LAST:event_btnTambahActionPerformed
 
     private void btnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateActionPerformed
-
-        if (txtIdDivisi.getText().equals("")) {
-            JOptionPane.showMessageDialog(this, "Silakan pilih data di tabel dulu!");
+        // Cek dulu udah pilih data di tabel atau belom
+        if (txtIdDivisi.getText().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Bro, lu pilih dulu datanya di tabel!");
             return; 
-}
+        }
+        
         try {
-            String sql = "UPDATE divisi SET nama_divisi=?, honor_divisi=? WHERE id_divisi=?";
+            String kueriUpdate = "UPDATE divisi SET nama_divisi=?, honor_divisi=? WHERE id_divisi=?";
             
-            java.sql.Connection conn = Koneksi.getConnection();
-            java.sql.PreparedStatement pst = conn.prepareStatement(sql);
+            java.sql.Connection koneksiDb = Koneksi.getConnection();
+            java.sql.PreparedStatement stUpdate = koneksiDb.prepareStatement(kueriUpdate);
             
-            pst.setString(1, txtNamaDivisi.getText());
-            pst.setString(2, txtHonorDivisi.getText());
-            pst.setString(3, txtIdDivisi.getText()); // ID diambil buat kondisi WHERE
+            stUpdate.setString(1, txtNamaDivisi.getText());
+            stUpdate.setString(2, txtHonorDivisi.getText());
+            stUpdate.setString(3, txtIdDivisi.getText()); // Ambil ID buat patokan
             
-            pst.execute();
+            stUpdate.execute();
             
-            JOptionPane.showMessageDialog(null, "Data Berhasil Diupdate!");
+            JOptionPane.showMessageDialog(null, "Oke bro! Data divisi udah diupdate.");
             tampilData();
             kosong();
             
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Gagal Update: " + e.getMessage());
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Gagal update nih: " + ex.getMessage());
         }
     }//GEN-LAST:event_btnUpdateActionPerformed
 
     private void btnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusActionPerformed
+        // Aksi hapus data divisi
         try {
-            String sql = "DELETE FROM divisi WHERE id_divisi=?";
+            String kueriHapus = "DELETE FROM divisi WHERE id_divisi=?";
             
-            java.sql.Connection conn = Koneksi.getConnection();
-            java.sql.PreparedStatement pst = conn.prepareStatement(sql);
+            java.sql.Connection koneksiDb = Koneksi.getConnection();
+            java.sql.PreparedStatement stHapus = koneksiDb.prepareStatement(kueriHapus);
             
-            pst.setString(1, txtIdDivisi.getText());
+            stHapus.setString(1, txtIdDivisi.getText());
             
-            pst.execute();
+            stHapus.execute();
             
-            JOptionPane.showMessageDialog(null, "Data Berhasil Dihapus!");
+            JOptionPane.showMessageDialog(null, "Sip! Data udah dihapus.");
             tampilData();
             kosong();
             
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Gagal Hapus: " + e.getMessage());
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Gagal hapus bro: " + ex.getMessage());
         }
     }//GEN-LAST:event_btnHapusActionPerformed
 
     private void tableDivisiMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tableDivisiMouseClicked
-        int baris = tableDivisi.getSelectedRow();
+        // Ambil indeks baris yang diklik
+        int barisDipilih = tableDivisi.getSelectedRow();
         
-        if (baris != -1) {
-            // Karena Kolom 0 itu "No", kita ambil mulai dari 1
-            String id = tableDivisi.getValueAt(baris, 0).toString();   
-            String nama = tableDivisi.getValueAt(baris, 1).toString(); 
-            String honor = tableDivisi.getValueAt(baris, 2).toString(); 
+        if (barisDipilih != -1) {
+            // Ambil data per kolom
+            String dtId = tableDivisi.getValueAt(barisDipilih, 0).toString();   
+            String dtNama = tableDivisi.getValueAt(barisDipilih, 1).toString(); 
+            String dtHonor = tableDivisi.getValueAt(barisDipilih, 2).toString(); 
             
-            txtIdDivisi.setText(id);
-            txtNamaDivisi.setText(nama);
-            txtHonorDivisi.setText(honor);
+            // Masukin ke textfield
+            txtIdDivisi.setText(dtId);
+            txtNamaDivisi.setText(dtNama);
+            txtHonorDivisi.setText(dtHonor);
             
+            // Kunci ID biar aman
             txtIdDivisi.setEditable(false);
         }
     }//GEN-LAST:event_tableDivisiMouseClicked
 
     private void btnKeluarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKeluarActionPerformed
+        // Balik ke menu
         this.dispose();
-        FormMenu formMenu = new FormMenu();
-        formMenu.setVisible(true);
+        FormMenu formUtama = new FormMenu();
+        formUtama.setVisible(true);
     }//GEN-LAST:event_btnKeluarActionPerformed
 
     /**

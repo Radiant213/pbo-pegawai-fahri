@@ -134,60 +134,57 @@ public class FormMenu extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void MenuDivisiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MenuDivisiActionPerformed
-        // TODO add your handling code here:
-        
+        // Dikosongin aja
     }//GEN-LAST:event_MenuDivisiActionPerformed
 
     private void btnMenuDivisiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMenuDivisiActionPerformed
-        // TODO add your handling code here:
-        
+        // Dikosongin aja
     }//GEN-LAST:event_btnMenuDivisiActionPerformed
 
     private void btnMenuDivisiCloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMenuDivisiCloseActionPerformed
-        // TODO add your handling code here:
-        
+        // Dikosongin aja
     }//GEN-LAST:event_btnMenuDivisiCloseActionPerformed
 
     private void btnMenuDivisiMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnMenuDivisiMouseClicked
-        // TODO add your handling code here:
-        FormDivisi formDivisi = new FormDivisi();
-        formDivisi.setVisible(true);
-        this.dispose();
+        // Buka form divisi
+        FormDivisi formDiv = new FormDivisi();
+        formDiv.setVisible(true);
+        this.dispose(); // Tutup form menu ini
     }//GEN-LAST:event_btnMenuDivisiMouseClicked
 
     private void btnMenuDivisiCloseMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnMenuDivisiCloseMouseClicked
-        // TODO add your handling code here:
+        // Balik ke login
         this.dispose();
-        FormLogin formLogin = new FormLogin();
-        formLogin.setVisible(true);
+        FormLogin balikLogin = new FormLogin();
+        balikLogin.setVisible(true);
     }//GEN-LAST:event_btnMenuDivisiCloseMouseClicked
 
     private void btnMenuJabatanMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnMenuJabatanMouseClicked
-        // TODO add your handling code here:
+        // Buka form jabatan
         this.dispose();
-        FormJabatan formJabatan = new FormJabatan();
-        formJabatan.setVisible(true);
+        FormJabatan formJab = new FormJabatan();
+        formJab.setVisible(true);
     }//GEN-LAST:event_btnMenuJabatanMouseClicked
 
     private void btnMenuJabatanCloseMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnMenuJabatanCloseMouseClicked
-        // TODO add your handling code here:
+        // Logout
         this.dispose();
-        FormLogin FormLogin = new FormLogin();
-        FormLogin.setVisible(true);
+        FormLogin formLgn = new FormLogin();
+        formLgn.setVisible(true);
     }//GEN-LAST:event_btnMenuJabatanCloseMouseClicked
 
     private void btnMenuPegawaiCloseMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnMenuPegawaiCloseMouseClicked
-        // TODO add your handling code here:
+        // Logout
         this.dispose();
-        FormLogin FormLogin = new FormLogin();
-        FormLogin.setVisible(true);
+        FormLogin fLogin = new FormLogin();
+        fLogin.setVisible(true);
     }//GEN-LAST:event_btnMenuPegawaiCloseMouseClicked
 
     private void btnMenuPegawaiMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnMenuPegawaiMouseClicked
-        // TODO add your handling code here:
+        // Buka form pegawai
         this.dispose();
-        FormPegawai FormPegawai = new FormPegawai();
-        FormPegawai.setVisible(true);
+        FormPegawai fPegawai = new FormPegawai();
+        fPegawai.setVisible(true);
     }//GEN-LAST:event_btnMenuPegawaiMouseClicked
 
     /**

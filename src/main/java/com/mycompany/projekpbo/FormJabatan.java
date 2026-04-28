@@ -31,40 +31,41 @@ public class FormJabatan extends javax.swing.JFrame {
         txtTunjanganKesehatan.setText("");
         txtPerjalananDinas.setText("");
         
+        // Disable id input
         txtIdJabatan.setEditable(false);
-        txtJabatan.requestFocus();
+        txtJabatan.requestFocus(); // Balik ke nama jabatan
     }
     
     public void tampilData() {
-        DefaultTableModel model = new DefaultTableModel();
-        model.addColumn("ID JABATAN");      
-        model.addColumn("NAMA JABATAN");    
-        model.addColumn("GAJI POKOK");      
-        model.addColumn("TUNJ. JABATAN");   
-        model.addColumn("TUNJ. ANAK");      
-        model.addColumn("TUNJ. KESEHATAN"); 
-        model.addColumn("PERJ. DINAS");     
+        DefaultTableModel modelTbl = new DefaultTableModel();
+        modelTbl.addColumn("ID JABATAN");      
+        modelTbl.addColumn("NAMA JABATAN");    
+        modelTbl.addColumn("GAJI POKOK");      
+        modelTbl.addColumn("TUNJ. JABATAN");   
+        modelTbl.addColumn("TUNJ. ANAK");      
+        modelTbl.addColumn("TUNJ. KESEHATAN"); 
+        modelTbl.addColumn("PERJ. DINAS");     
         
         try {
-            String sql = "SELECT * FROM jabatan";
-            java.sql.Connection conn = Koneksi.getConnection();
-            java.sql.Statement stm = conn.createStatement();
-            java.sql.ResultSet rs = stm.executeQuery(sql);
+            String kueriData = "SELECT * FROM jabatan";
+            java.sql.Connection koneksi = Koneksi.getConnection();
+            java.sql.Statement stat = koneksi.createStatement();
+            java.sql.ResultSet res = stat.executeQuery(kueriData);
             
-            while(rs.next()){
-                model.addRow(new Object[]{
-                    rs.getString("id_jabatan"),
-                    rs.getString("jabatan"),
-                    rs.getString("gaji_pokok"),
-                    rs.getString("tunj_jabatan"),
-                    rs.getString("tunj_anak"),
-                    rs.getString("tunj_kesehatan"),
-                    rs.getString("perj_dinas")
+            while(res.next()){
+                modelTbl.addRow(new Object[]{
+                    res.getString("id_jabatan"),
+                    res.getString("jabatan"),
+                    res.getString("gaji_pokok"),
+                    res.getString("tunj_jabatan"),
+                    res.getString("tunj_anak"),
+                    res.getString("tunj_kesehatan"),
+                    res.getString("perj_dinas")
                 });
             }
-            tableJabatan.setModel(model);
-        } catch (SQLException e) {
-            JOptionPane.showMessageDialog(null, "Gagal Tampil Data" + e);
+            tableJabatan.setModel(modelTbl);
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(null, "Waduh, Gagal Tampil Data nih bro: " + ex);
         }
         
     }
@@ -268,11 +269,11 @@ public class FormJabatan extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void txtIdJabatanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtIdJabatanActionPerformed
-        // TODO add your handling code here:
+        // Kosong
     }//GEN-LAST:event_txtIdJabatanActionPerformed
 
     private void txtTunjanganJabatanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtTunjanganJabatanActionPerformed
-        // TODO add your handling code here:
+        // Kosong
     }//GEN-LAST:event_txtTunjanganJabatanActionPerformed
 
     private void btnCloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCloseActionPerformed
@@ -282,111 +283,109 @@ public class FormJabatan extends javax.swing.JFrame {
     }//GEN-LAST:event_btnCloseActionPerformed
 
     private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanActionPerformed
-        // TODO add your handling code here:
+        // Aksi simpan data jabatan baru
         try {
-            String sql = "INSERT INTO jabatan (jabatan, gaji_pokok, tunj_jabatan, tunj_anak, tunj_kesehatan, perj_dinas) VALUES (?,?,?,?,?,?)";
+            String qInsert = "INSERT INTO jabatan (jabatan, gaji_pokok, tunj_jabatan, tunj_anak, tunj_kesehatan, perj_dinas) VALUES (?,?,?,?,?,?)";
             
-            java.sql.Connection conn = Koneksi.getConnection();
-            java.sql.PreparedStatement pst = conn.prepareStatement(sql);
+            java.sql.Connection kon = Koneksi.getConnection();
+            java.sql.PreparedStatement pStat = kon.prepareStatement(qInsert);
             
-            pst.setString(1, txtJabatan.getText());
-            pst.setString(2, txtGajiPokok.getText());
-            pst.setString(3, txtTunjanganJabatan.getText());
-            pst.setString(4, txtTunjanganAnak.getText());
-            pst.setString(5, txtTunjanganKesehatan.getText());
-            pst.setString(6, txtPerjalananDinas.getText());
+            pStat.setString(1, txtJabatan.getText());
+            pStat.setString(2, txtGajiPokok.getText());
+            pStat.setString(3, txtTunjanganJabatan.getText());
+            pStat.setString(4, txtTunjanganAnak.getText());
+            pStat.setString(5, txtTunjanganKesehatan.getText());
+            pStat.setString(6, txtPerjalananDinas.getText());
             
-            pst.execute();
+            pStat.execute();
             
-            JOptionPane.showMessageDialog(null, "Data Jabatan Berhasil Disimpan!");
+            JOptionPane.showMessageDialog(null, "Sip bro! Data Jabatan Berhasil Disimpan.");
             tampilData();
             kosong();
             
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Gagal Simpan: " + e.getMessage());
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Yahh Gagal Simpan: " + ex.getMessage());
         }
     }//GEN-LAST:event_btnSimpanActionPerformed
 
     private void btnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateActionPerformed
-        // TODO add your handling code here:
-        if (txtIdJabatan.getText().equals("")) {
-            JOptionPane.showMessageDialog(this, "Silakan pilih data di tabel dulu bang!");
+        // Pastiin ada yang dipilih
+        if (txtIdJabatan.getText().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Pilih data di tabel dulu bang sebelum update!");
             return;
         }
 
         try {
-            String sql = "UPDATE jabatan SET jabatan=?, gaji_pokok=?, tunj_jabatan=?, tunj_anak=?, tunj_kesehatan=?, perj_dinas=? WHERE id_jabatan=?";
+            String qUpdate = "UPDATE jabatan SET jabatan=?, gaji_pokok=?, tunj_jabatan=?, tunj_anak=?, tunj_kesehatan=?, perj_dinas=? WHERE id_jabatan=?";
             
-            java.sql.Connection conn = Koneksi.getConnection();
-            java.sql.PreparedStatement pst = conn.prepareStatement(sql);
+            java.sql.Connection kon = Koneksi.getConnection();
+            java.sql.PreparedStatement pStat = kon.prepareStatement(qUpdate);
             
-            pst.setString(1, txtJabatan.getText());
-            pst.setString(2, txtGajiPokok.getText());
-            pst.setString(3, txtTunjanganJabatan.getText());
-            pst.setString(4, txtTunjanganAnak.getText());
-            pst.setString(5, txtTunjanganKesehatan.getText());
-            pst.setString(6, txtPerjalananDinas.getText());
-            pst.setString(7, txtIdJabatan.getText()); // ID buat kondisi WHERE
+            pStat.setString(1, txtJabatan.getText());
+            pStat.setString(2, txtGajiPokok.getText());
+            pStat.setString(3, txtTunjanganJabatan.getText());
+            pStat.setString(4, txtTunjanganAnak.getText());
+            pStat.setString(5, txtTunjanganKesehatan.getText());
+            pStat.setString(6, txtPerjalananDinas.getText());
+            pStat.setString(7, txtIdJabatan.getText()); // ID buat kondisi WHERE
             
-            pst.execute();
+            pStat.execute();
             
-            JOptionPane.showMessageDialog(null, "Data Jabatan Berhasil Diupdate!");
+            JOptionPane.showMessageDialog(null, "Oke! Data Jabatan udah Diupdate.");
             tampilData();
             kosong();
             
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Gagal Update: " + e.getMessage());
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Gagal Update bang: " + ex.getMessage());
         }
     }//GEN-LAST:event_btnUpdateActionPerformed
 
     private void btnHapusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHapusActionPerformed
-        // TODO add your handling code here:
-        if (txtIdJabatan.getText().equals("")) {
-            JOptionPane.showMessageDialog(this, "Silakan pilih data di tabel dulu bang!");
+        // Cek inputan ID dulu
+        if (txtIdJabatan.getText().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Pilih data di tabel dulu bang buat dihapus!");
             return;
         }
         
-        // Kasih konfirmasi biar gak kehapus gak sengaja
-        int tanya = JOptionPane.showConfirmDialog(null, "Yakin mau hapus jabatan ini?", "Konfirmasi", JOptionPane.YES_NO_OPTION);
+        // Konfirmasi penghapusan
+        int nanyaDong = JOptionPane.showConfirmDialog(null, "Lu yakin mau hapus jabatan ini bro?", "Cek dulu", JOptionPane.YES_NO_OPTION);
         
-        if (tanya == JOptionPane.YES_OPTION) {
+        if (nanyaDong == JOptionPane.YES_OPTION) {
             try {
-                String sql = "DELETE FROM jabatan WHERE id_jabatan=?";
+                String qHapus = "DELETE FROM jabatan WHERE id_jabatan=?";
                 
-                java.sql.Connection conn = Koneksi.getConnection();
-                java.sql.PreparedStatement pst = conn.prepareStatement(sql);
+                java.sql.Connection kon = Koneksi.getConnection();
+                java.sql.PreparedStatement pStat = kon.prepareStatement(qHapus);
                 
-                pst.setString(1, txtIdJabatan.getText());
+                pStat.setString(1, txtIdJabatan.getText());
                 
-                pst.execute();
+                pStat.execute();
                 
-                JOptionPane.showMessageDialog(null, "Data Berhasil Dihapus!");
+                JOptionPane.showMessageDialog(null, "Sip, Data Berhasil Dihapus!");
                 tampilData();
                 kosong();
                 
-            } catch (Exception e) {
-                JOptionPane.showMessageDialog(this, "Gagal Hapus: " + e.getMessage());
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(this, "Gagal Hapus nih: " + ex.getMessage());
             }
         }
     }//GEN-LAST:event_btnHapusActionPerformed
 
     private void tableJabatanMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tableJabatanMouseClicked
-        // TODO add your handling code here:
-        int baris = tableJabatan.getSelectedRow();
+        // Ambil baris tabel yang di-klik
+        int idx = tableJabatan.getSelectedRow();
         
-        if (baris != -1) {
-            // Ambil data sesuai urutan kolom di 'tampilData'
-            // 0:ID, 1:Jabatan, 2:Gaji, 3:TunjJab, 4:TunjAnak, 5:TunjKes, 6:PerjDinas
+        if (idx != -1) {
+            // Urutan sesuai modelTbl: 0:ID, 1:Jabatan, 2:Gaji, 3:TunjJab, 4:TunjAnak, 5:TunjKes, 6:PerjDinas
+            txtIdJabatan.setText(tableJabatan.getValueAt(idx, 0).toString());
+            txtJabatan.setText(tableJabatan.getValueAt(idx, 1).toString());
+            txtGajiPokok.setText(tableJabatan.getValueAt(idx, 2).toString());
+            txtTunjanganJabatan.setText(tableJabatan.getValueAt(idx, 3).toString());
+            txtTunjanganAnak.setText(tableJabatan.getValueAt(idx, 4).toString());
+            txtTunjanganKesehatan.setText(tableJabatan.getValueAt(idx, 5).toString());
+            txtPerjalananDinas.setText(tableJabatan.getValueAt(idx, 6).toString());
             
-            txtIdJabatan.setText(tableJabatan.getValueAt(baris, 0).toString());
-            txtJabatan.setText(tableJabatan.getValueAt(baris, 1).toString());
-            txtGajiPokok.setText(tableJabatan.getValueAt(baris, 2).toString());
-            txtTunjanganJabatan.setText(tableJabatan.getValueAt(baris, 3).toString());
-            txtTunjanganAnak.setText(tableJabatan.getValueAt(baris, 4).toString());
-            txtTunjanganKesehatan.setText(tableJabatan.getValueAt(baris, 5).toString());
-            txtPerjalananDinas.setText(tableJabatan.getValueAt(baris, 6).toString());
-            
-            // Kunci ID
+            // Kunci ID biar ga diedit
             txtIdJabatan.setEditable(false);
         }
     }//GEN-LAST:event_tableJabatanMouseClicked
